@@ -32,6 +32,10 @@
     .item.zero .item-nome { color: var(--text-muted); }
     .item-nome { font-size: 0.88rem; font-weight: 600; }
     .item-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+    .item-sub .r1 { color: var(--text); }
+    .item-sub .r2 { color: #2e7d4f; }
+    .item-sub b { font-weight: 700; }
+    .conv + .item-can { margin-top: 4px; }
     .qty { display: inline-flex; align-items: center; gap: 6px; }
     .qty button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 1.1rem; cursor: pointer; color: var(--text); }
     .qty span { min-width: 18px; text-align: center; font-weight: 700; }
@@ -274,10 +278,11 @@
         const l = listino(a), r = riga(a.id);
         const sub = a.x.servizio ? `provvigione ${eur(l.pp)}`
           : a.x.listinoFree ? 'gratis per il cliente · nessuna provvigione'
-          : `pieno ${eur(l.p)} → ${eur(l.pp)}` + (l.s !== null ? ` · scontato ${eur(l.s)} → ${eur(l.ps)}` : '');
+          : `<div class="r1">Prezzo: <b>${eur(l.p)}</b>` + (l.s !== null ? ` · scontato <b>${eur(l.s)}</b>` : '') + `</div>`
+          + `<div class="r2">Mie provv.: <b>${eur(l.pp)}</b>` + (l.s !== null ? ` · scontato <b>${eur(l.ps)}</b>` : '') + `</div>`;
         const can = canoneDi(a.id) ? `<div class="item-can">canone +${eur(canoneDi(a.id))}/mese</div>` : '';
         const cv = convenienza(l);
-        const badge = cv ? `<div class="conv ${cv.liv}">cliente −${eur(cv.scontoCliente)} · tu −${eur(cv.perdita)}</div>` : '';
+        const badge = cv ? `<div class="conv ${cv.liv}">C. −${eur(cv.scontoCliente)} · tu −${eur(cv.perdita)}</div>` : '';
         const puoSconto = l.s !== null, omOk = puoOmaggio(a);
         const modi = (a.x.servizio || a.x.listinoFree) ? '' : `<div class="mode">
             <button type="button" class="${r.m==='pieno'?'on':''}" onclick="setMode('${a.id}','pieno')">Pieno</button>
@@ -285,7 +290,7 @@
             <button type="button" class="omg ${r.m==='omaggio'?'on':''}" ${omOk?'':'disabled'} onclick="setMode('${a.id}','omaggio')">Omaggio</button>
           </div>`;
         html += `<div class="item ${r.q? '' : 'zero'}">
-          <div><div class="item-nome">${a.nome}</div><div class="item-sub">${sub}</div>${can}${badge}${a.id === 'zerovision' && r.m === 'omaggio' && r.q ? `<label class="chk" style="font-size:0.78rem;min-height:28px"><input type="checkbox" ${st.zvAutorizzato?'checked':''} onchange="st.zvAutorizzato=this.checked;salva();aggiorna()"> Omaggio autorizzato da Francesco</label>` : ''}</div>
+          <div><div class="item-nome">${a.nome}</div><div class="item-sub">${sub}</div>${badge}${can}${a.id === 'zerovision' && r.m === 'omaggio' && r.q ? `<label class="chk" style="font-size:0.78rem;min-height:28px"><input type="checkbox" ${st.zvAutorizzato?'checked':''} onchange="st.zvAutorizzato=this.checked;salva();aggiorna()"> Omaggio autorizzato da Francesco</label>` : ''}</div>
           ${modi || '<span></span>'}
           <div class="qty"><button type="button" onclick="cambiaQ('${a.id}',-1)">−</button><span>${r.q}</span><button type="button" onclick="cambiaQ('${a.id}',1)">+</button></div>
         </div>`;
