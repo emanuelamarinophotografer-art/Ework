@@ -271,11 +271,11 @@
       t('Bonus RP/Booking', ['Rapporto ≥', 'Bonus'], [['0,5','+150 €']], 'In più al bonus RP. Al denominatore tutti i booking, anche annullati. Serve il target di 2 RP.'),
       t('Inserimento', ['Voce', 'Importo'], [['3 Week Program, 1 vendita','500 €'],['3 Week Program, 2 vendite','1.000 €'],['Carburante formazione','110 €'],['Minimo garantito/mese','1.000 €'],['Rimborso auto/mese','150 €'],['Certificazione Specialista (fine M4)','200 €'],['Auto aziendale','100%']], 'Il minimo scatta solo se provvigioni + bonus restano sotto 1.000 €.'),
     ])}
-    ${grp('🔵 Piano veterano', 'Dal 5° mese: da aprile 2027 · JC/SC = due colonne di soglie, da chiarire con Francesco quale vale', [
-      t('Bonus RP Home', ['JC ≥', 'SC ≥', 'Bonus'], [[3,4,'400 €'],[4,5,'600 €'],[5,6,'700 €'],[6,7,'900 €'],[7,8,'1.000 €'],[8,9,'1.200 €'],[9,10,'1.300 €'],[10,11,'1.400 €'],[11,12,'1.500 €'],[12,13,'1.600 €'],[13,14,'1.700 €'],[14,15,'1.800 €'],['ogni +1','','+100 €']]),
-      t('Bonus RP Business', ['Vendite ≥', 'Bonus'], [[2,'300 €'],[3,'800 €'],[4,'1.000 €']], 'Solo con il target minimo RP (JC 3 / SC 4).'),
-      t('Bonus RE', ['JC ≥', 'SC ≥', 'Bonus'], [[3,4,'300 €'],[4,5,'400 €'],[5,6,'500 €'],[6,7,'600 €']]),
-      t('Bonus RP/Booking', ['Rapporto ≥', 'Bonus'], [['0,6','+200 €']], 'Serve il target RP (JC 3 / SC 4; ad agosto 2 / 3).'),
+    ${grp('🔵 Piano veterano', 'Dal 5° mese: da aprile 2027 · JC = Junior Consultant, SC = Senior Consultant (soglie più alte di 1 vendita)', [
+      t('Bonus RP Home', ['Junior ≥', 'Senior ≥', 'Bonus'], [[3,4,'400 €'],[4,5,'600 €'],[5,6,'700 €'],[6,7,'900 €'],[7,8,'1.000 €'],[8,9,'1.200 €'],[9,10,'1.300 €'],[10,11,'1.400 €'],[11,12,'1.500 €'],[12,13,'1.600 €'],[13,14,'1.700 €'],[14,15,'1.800 €'],['ogni +1','','+100 €']]),
+      t('Bonus RP Business', ['Vendite ≥', 'Bonus'], [[2,'300 €'],[3,'800 €'],[4,'1.000 €']], 'Solo con il target minimo RP (Junior 3 / Senior 4).'),
+      t('Bonus RE', ['Junior ≥', 'Senior ≥', 'Bonus'], [[3,4,'300 €'],[4,5,'400 €'],[5,6,'500 €'],[6,7,'600 €']]),
+      t('Bonus RP/Booking', ['Rapporto ≥', 'Bonus'], [['0,6','+200 €']], 'Serve il target RP (Junior 3 / Senior 4; ad agosto 2 / 3).'),
     ])}
     ${grp('⭐ Status e carriera', 'Valgono per entrambi i piani', [
       t('Elite', ['Requisito / premio', ''], [['12 RP nei 2 mesi prima','min. 4 al mese'],['Carburante','300 €/mese'],['Auto aziendale','100%']], 'Le vendite Grandi Conti contano.'),
