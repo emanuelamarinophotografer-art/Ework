@@ -278,8 +278,8 @@
         const l = listino(a), r = riga(a.id);
         const sub = a.x.servizio ? `provvigione ${eur(l.pp)}`
           : a.x.listinoFree ? 'gratis per il cliente · nessuna provvigione'
-          : `<div class="r1">Prezzo: <b>${eur(l.p)}</b>` + (l.s !== null ? ` · scontato <b>${eur(l.s)}</b>` : '') + `</div>`
-          + `<div class="r2">Mie provv.: <b>${eur(l.pp)}</b>` + (l.s !== null ? ` · scontato <b>${eur(l.ps)}</b>` : '') + `</div>`;
+          : `<div class="r1">P. <b>${eur(l.p)}</b>` + (l.s !== null ? ` – <b>${eur(l.s)}</b>` : '') + `</div>`
+          + `<div class="r2">IO <b>${eur(l.pp)}</b>` + (l.s !== null ? ` – <b>${eur(l.ps)}</b>` : '') + `</div>`;
         const can = canoneDi(a.id) ? `<div class="item-can">canone +${eur(canoneDi(a.id))}/mese</div>` : '';
         const cv = convenienza(l);
         const badge = cv ? `<div class="conv ${cv.liv}">C. −${eur(cv.scontoCliente)} · tu −${eur(cv.perdita)}</div>` : '';
