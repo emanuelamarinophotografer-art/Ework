@@ -42,10 +42,12 @@
     /* GRIGLIA PRINCIPALE */
     .dash-top {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 20px;
       margin-bottom: 20px;
+      align-items: start;
     }
+    .dash-top > .col-card + .col-card { margin-top: 0; }
 
     /* CARDS */
     .col-card {
@@ -194,11 +196,13 @@
     .metrica-mini strong { font-size: 1.1rem; color: var(--text); }
     .metrica-mini strong.zero { color: var(--text-faint); }
 
+    @media (max-width: 640px) { .dash-top { grid-template-columns: 1fr !important; } }
     .link-goto { display: block; margin-top: 12px; font-size: 0.78rem; color: var(--accent); text-decoration: none; }
 
     @media (max-width: 1100px) {
       .panoramica { grid-template-columns: repeat(3, 1fr); }
-      .dash-top { grid-template-columns: 1fr; }
+      .dash-top { grid-template-columns: 1fr 1fr; }
+      .dash-top > .col-card:first-child { grid-column: 1 / -1; }
       .semafori { grid-template-columns: 1fr 1fr; }
       .osservatorio { grid-template-columns: 1fr; }
       .dash-bottom { grid-template-columns: 1fr; }
@@ -301,7 +305,7 @@
         </div>
       </div>
 
-      <!-- GRIGLIA: AGENDA | VERISURE + PRIORITÀ -->
+      <!-- GRIGLIA: AGENDA | VERISURE VENDITE | VERISURE BONUS -->
       <div class="dash-top">
 
         <!-- AGENDA -->
@@ -319,23 +323,15 @@
           <a href="attivita.html" class="link-goto">→ Vai a Task</a>
         </div>
 
-        <!-- DESTRA: VERISURE + PRIORITÀ -->
-        <div>
-          <div class="col-card">
-            <div class="col-card-title">🛡️ Verisure — mese in corso</div>
-            <div id="kpiVerisureMini"><div class="placeholder">Caricamento…</div></div>
-          </div>
+        <!-- VERISURE: VENDITE | BONUS affiancati -->
+        <div class="col-card">
+          <div class="col-card-title">🛡️ Verisure — mese in corso</div>
+          <div id="kpiVerisureMini"><div class="placeholder">Caricamento…</div></div>
+        </div>
 
-          <div class="col-card">
-            <div class="col-card-title">🏆 Verisure — riepilogo bonus</div>
-            <div id="bonusVerisureMini"><div class="placeholder">Caricamento…</div></div>
-          </div>
-
-          <div class="col-card">
-            <div class="col-card-title">🔴 Priorità aperte</div>
-            <div id="recapPriorita"><div class="placeholder">Nessuna priorità aperta.</div></div>
-            <a href="attivita.html" class="link-goto">→ Vai a Task</a>
-          </div>
+        <div class="col-card">
+          <div class="col-card-title">🏆 Verisure — riepilogo bonus</div>
+          <div id="bonusVerisureMini"><div class="placeholder">Caricamento…</div></div>
         </div>
 
       </div>
@@ -372,16 +368,6 @@
           document.getElementById('contEvento').title = ev.titolo;
         }
       } catch(e) { console.error('Prossimo evento:', e); }
-
-      // Priorità aperte
-      try {
-        const rPr = await fetch(`${SB_URL}/rest/v1/attivita?completata=eq.false&categoria=eq.priorita&order=created_at.desc&limit=6`, { headers: SB_H, cache: 'no-store' });
-        const prList = await rPr.json();
-        const prEl = document.getElementById('recapPriorita');
-        prEl.innerHTML = Array.isArray(prList) && prList.length > 0
-          ? prList.map(p => `<div class="lista-item"><div class="dot dot-accent"></div><div class="lista-testo">${p.testo}</div></div>`).join('')
-          : '<div class="placeholder">Nessuna priorità aperta.</div>';
-      } catch(e) { console.error('Priorità:', e); }
 
       // Verisure — riepilogo del mese
       try { const vs = await VK.load(); VK.renderMini(document.getElementById('kpiVerisureMini'), vs); VK.renderBonusMini(document.getElementById('bonusVerisureMini'), vs); } catch(e) { console.error('Verisure:', e); }
