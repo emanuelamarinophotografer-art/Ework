@@ -37,29 +37,59 @@
     return s;
   }
 
-  let _esiste = false, _timer = null, _st = null;
+  let _esiste = false, _timer = null, _st = null, _retry = null;
+  const LS_PEND = 'verisure_calc_pending';
+
+  // Avviso visibile quando il salvataggio online non riesce (es. database in pausa)
+  function avviso(on) {
+    let b = document.getElementById('vk-avviso-cloud');
+    if (!on) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('div'); b.id = 'vk-avviso-cloud';
+      b.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#d7141f;color:#fff;padding:10px 16px;border-radius:10px;font:600 13px/1.35 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:92vw;text-align:center';
+      document.body.appendChild(b);
+    }
+    b.textContent = '⚠️ Ework non riesce a salvare online: i numeri Verisure restano solo su questo dispositivo. Riprovo da sola ogni minuto, non chiudere prima che sparisca questo avviso.';
+  }
+
   async function load() {
-    let s = null;
-    try { s = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+    let loc = null, cloud = null, cloudOk = false;
+    try { loc = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
     try {
       const r = await fetch(`${URL_}/rest/v1/social_appunti?chiave=eq.${CHIAVE}&limit=1`, { headers: H });
-      const rows = await r.json();
-      if (Array.isArray(rows) && rows[0]) { _esiste = true; s = JSON.parse(rows[0].valore || '{}'); }
+      if (r.ok) {
+        cloudOk = true;
+        const rows = await r.json();
+        if (Array.isArray(rows) && rows[0]) { _esiste = true; cloud = JSON.parse(rows[0].valore || '{}'); }
+      }
     } catch (e) {}
+    const pend = localStorage.getItem(LS_PEND) === '1';
+    // vince la copia più recente: così le modifiche fatte a database spento non vengono sovrascritte
+    let s = cloud, daSpingere = false;
+    if (loc && (!cloud || pend || (loc._ts || 0) > (cloud._ts || 0))) { s = loc; daSpingere = cloudOk; }
+    if (!cloudOk) { s = loc; if (pend) avviso(true); }
     _st = normalizza(s);
-    if (_st._daSalvare) { delete _st._daSalvare; save(_st, true); }
+    if (_st._daSalvare || daSpingere) { delete _st._daSalvare; save(_st, true); }
     return _st;
   }
   function loadLocale() { let s = null; try { s = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {} _st = normalizza(s); delete _st._daSalvare; return _st; }
 
   async function push(s) {
     const body = JSON.stringify({ chiave: CHIAVE, valore: JSON.stringify(s) });
+    let ok = false;
     try {
-      if (_esiste) await fetch(`${URL_}/rest/v1/social_appunti?chiave=eq.${CHIAVE}`, { method: 'PATCH', headers: H, body });
-      else { const r = await fetch(`${URL_}/rest/v1/social_appunti`, { method: 'POST', headers: H, body }); if (r.ok) _esiste = true; }
+      let r;
+      if (_esiste) r = await fetch(`${URL_}/rest/v1/social_appunti?chiave=eq.${CHIAVE}`, { method: 'PATCH', headers: H, body });
+      else { r = await fetch(`${URL_}/rest/v1/social_appunti`, { method: 'POST', headers: H, body }); if (r.ok) _esiste = true; }
+      ok = !!(r && r.ok);
     } catch (e) {}
+    clearTimeout(_retry);
+    if (ok) { try { localStorage.removeItem(LS_PEND); } catch (e) {} avviso(false); }
+    else { try { localStorage.setItem(LS_PEND, '1'); } catch (e) {} avviso(true); _retry = setTimeout(() => push(_st || s), 60000); }
+    return ok;
   }
   function save(s, subito) {
+    s._ts = Date.now();
     _st = s;
     try { localStorage.setItem(LS, JSON.stringify(s)); } catch (e) {}
     clearTimeout(_timer);
@@ -179,8 +209,8 @@
       </div>
       ${storico.length ? `<div class="vk-box" style="margin-top:12px"><h4>Mesi chiusi</h4>
         <table class="vk-storico"><tr><th>Mese</th><th>App.</th><th>Vendite</th><th>RE</th><th>RP</th><th>RPB</th><th>Maturato</th><th>Pagato</th></tr>
-        ${storico.map(r => `<tr><td>${labelP(r.periodo)}</td><td>${r.app_re + r.app_rp + r.app_rpb}</td><td>${r.re + r.rp + r.rpb}</td><td>${r.re}</td><td>${r.rp}</td><td>${r.rpb}</td><td>${eur(r.maturato || 0)}</td><td>${eur(r.pagato || 0)}</td></tr>`).join('')}
-        </table></div>` : ''}
+        ${storico.map(r => `<tr><td>${labelP(r.periodo)}</td><td>${r.app_re + r.app_rp + r.app_rpb}</td><td>${r.re + r.rp + r.rpb}</td><td>${r.re}</td><td>${r.rp}</td><td>${r.rpb}</td><td>${eur(r.maturato || 0)}</td><td>${eur(r.pagato || 0)}${r.pagato_reale ? ' <span title="Dal cedolino Verisure" style="color:#1a9d4a">✓</span>' : ''}</td></tr>`).join('')}
+        </table><div class="vk-note">✓ = importo reale del cedolino Verisure (pagato il 15 del mese dopo).</div></div>` : ''}
       <a class="vk-link" href="verisure.html">→ Calcolatore: costruisci un'offerta e registra la vendita</a>
     </div>`;
   }
