@@ -232,6 +232,28 @@
     </div>`;
   }
 
+  // Riepilogo bonus (Dashboard): bonus del mese per tipo + cosa sblocca la prossima vendita
+  function renderBonusMini(el, s) {
+    css();
+    const m = s.mese, wp3 = s.wp3, b = bonusTot(m, wp3).tot;
+    const salto = k => bonusTot({ ...m, [k]: (m[k] || 0) + 1 }, wp3).tot - b;
+    const riga = (nome, k, val, nota) => {
+      const p = salto(k);
+      return `<div class="vk-row"><span>${nome} <span class="vk-k">· ${m[k] || 0} vend.</span></span><b>${eur(val)}</b></div>
+        <div class="vk-note" style="margin:-2px 0 4px">${p > 0 ? `<span style="color:#2e7d4f;font-weight:600">+1 vendita → +${eur(p)}</span>` : 'la prossima non sblocca bonus'}${nota ? ' · ' + nota : ''}</div>`;
+    };
+    const bk = booking(m), ratio = bk ? (m.rp + m.rpb) / bk : null;
+    el.innerHTML = `<div class="vk-wrap">
+      ${wp3 ? `<div class="vk-row"><span>Bonus formazione</span><b>${eur(b)}</b></div>` : `
+      ${riga('RP Home', 'rp', bonusRP(m.rp))}
+      ${riga('RP Business', 'rpb', bonusRPB(m.rpb, m.rp), m.rp < 2 ? 'serve prima 2 RP Home' : '')}
+      ${riga('RE', 're', bonusRE(m.re))}
+      <div class="vk-row"><span>RP/booking ≥ 0,5 <span class="vk-k">· ${ratio === null ? 'nessun app.' : ratio.toFixed(2).replace('.', ',')}</span></span><b>${eur(bonusBook(m))}</b></div>`}
+      <div class="vk-row" style="margin-top:6px;border-top:1px solid var(--border);padding-top:8px"><span>Totale bonus del mese</span><span class="vk-big">${eur(b)}</span></div>
+      <div class="vk-note">Scale: RP Home 2 vendite 300 € → 9 vendite 1.000 €, poi +100 € l'una · RP Business 200 € a vendita fino a 3 (con almeno 2 RP Home) · RE 100 € a vendita da 2 a 5 · RP/booking ≥ 0,5 +150 €.</div>
+    </div>`;
+  }
+
   // ── BONUS, RIMBORSI E AUTO (piano provvigionale nuovo venditore + addendum newbies, firmati 20/11/2026) ──
   const INSERIMENTO = '2026-11-20';
   const extraBase = () => ({ inserimento: INSERIMENTO, fine3wp: '2026-12-06', vendite3wp: 0, costoAuto: 0, certInstallatore: false });
@@ -350,5 +372,5 @@
   function setExtra(k, v) { const s = _st; s.extra = Object.assign(extraBase(), s.extra || {}, { [k]: v }); save(s); ridisegna(s); }
   function stato3wp(s) { const x = Object.assign(extraBase(), s.extra || {}); return { ...x, bonus: x.vendite3wp >= 2 ? 1000 : x.vendite3wp === 1 ? 500 : 0, mancano: gg(new Date().toISOString().slice(0, 10), x.fine3wp) }; }
 
-  window.VK = { GOAL, NOMI, load, loadLocale, save, normalizza, bonusTot, calcola, booking, renderKPI, renderMini, renderBonus, montaKPI, montaBonus, step, setMinimo, setExtra, stato3wp };
+  window.VK = { GOAL, NOMI, load, loadLocale, save, normalizza, bonusTot, calcola, booking, renderKPI, renderMini, renderBonusMini, renderBonus, montaKPI, montaBonus, step, setMinimo, setExtra, stato3wp };
 })();

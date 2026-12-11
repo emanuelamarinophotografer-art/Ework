@@ -327,6 +327,11 @@
           </div>
 
           <div class="col-card">
+            <div class="col-card-title">🏆 Verisure — riepilogo bonus</div>
+            <div id="bonusVerisureMini"><div class="placeholder">Caricamento…</div></div>
+          </div>
+
+          <div class="col-card">
             <div class="col-card-title">🔴 Priorità aperte</div>
             <div id="recapPriorita"><div class="placeholder">Nessuna priorità aperta.</div></div>
             <a href="attivita.html" class="link-goto">→ Vai a Task</a>
@@ -379,7 +384,7 @@
       } catch(e) { console.error('Priorità:', e); }
 
       // Verisure — riepilogo del mese
-      try { VK.renderMini(document.getElementById('kpiVerisureMini'), await VK.load()); } catch(e) { console.error('Verisure:', e); }
+      try { const vs = await VK.load(); VK.renderMini(document.getElementById('kpiVerisureMini'), vs); VK.renderBonusMini(document.getElementById('bonusVerisureMini'), vs); } catch(e) { console.error('Verisure:', e); }
     }
     caricaContatori();
     setInterval(caricaContatori, 60 * 1000);
