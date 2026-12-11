@@ -336,6 +336,12 @@
 
       </div>
 
+      <!-- TABELLE BONUS VERISURE -->
+      <div class="col-card" style="margin-bottom:20px">
+        <div class="col-card-title">📋 Verisure — tutte le tabelle bonus</div>
+        <div id="tabelleBonusVerisure"></div>
+      </div>
+
     </div>
   </main>
 
@@ -370,7 +376,7 @@
       } catch(e) { console.error('Prossimo evento:', e); }
 
       // Verisure — riepilogo del mese
-      try { const vs = await VK.load(); VK.renderMini(document.getElementById('kpiVerisureMini'), vs); VK.renderBonusMini(document.getElementById('bonusVerisureMini'), vs); } catch(e) { console.error('Verisure:', e); }
+      try { const vs = await VK.load(); VK.renderMini(document.getElementById('kpiVerisureMini'), vs); VK.renderBonusMini(document.getElementById('bonusVerisureMini'), vs); VK.renderTabelle(document.getElementById('tabelleBonusVerisure')); } catch(e) { console.error('Verisure:', e); }
     }
     caricaContatori();
     setInterval(caricaContatori, 60 * 1000);

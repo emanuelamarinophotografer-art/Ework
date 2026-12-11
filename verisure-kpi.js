@@ -254,6 +254,44 @@
     </div>`;
   }
 
+  // Tabelle complete dei bonus (Dashboard) — dal contratto firmato 20/11/2026, allegati pag. 25-32
+  function renderTabelle(el) {
+    css();
+    const t = (titolo, head, rows, nota) => `<div class="vk-box"><h4>${titolo}</h4>
+      <table class="vk-storico"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>
+      ${rows.map(r => `<tr>${r.map((c, i) => `<td${i === r.length - 1 ? ' style="font-weight:700"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</table>
+      ${nota ? `<div class="vk-note">${nota}</div>` : ''}</div>`;
+    const grp = (titolo, sotto, boxes) => `<div style="margin-top:14px"><div style="font-weight:800;font-size:0.9rem">${titolo}</div>
+      <div class="vk-k" style="margin-bottom:8px">${sotto}</div><div class="vk-tab-grid">${boxes.join('')}</div></div>`;
+    el.innerHTML = `<style>.vk-tab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}</style><div class="vk-wrap">
+    ${grp('🟢 Piano nuovo venditore', 'Primi 4 mesi (M1–M4): da novembre 2026 a marzo 2027', [
+      t('Bonus RP Home', ['Vendite ≥', 'Bonus'], [[2,'300 €'],[3,'400 €'],[4,'500 €'],[5,'600 €'],[6,'700 €'],[7,'800 €'],[8,'900 €'],[9,'1.000 €'],['ogni +1','+100 €']], 'Ad agosto le soglie scendono di 1 vendita.'),
+      t('Bonus RP Business', ['Vendite ≥', 'Bonus'], [[1,'200 €'],[2,'400 €'],[3,'600 €']], 'Solo con almeno 2 RP Home nel mese.'),
+      t('Bonus RE', ['Vendite ≥', 'Bonus'], [[2,'200 €'],[3,'300 €'],[4,'400 €'],[5,'500 €']], 'Con 1 sola RE il bonus è 0.'),
+      t('Bonus RP/Booking', ['Rapporto ≥', 'Bonus'], [['0,5','+150 €']], 'In più al bonus RP. Al denominatore tutti i booking, anche annullati. Serve il target di 2 RP.'),
+      t('Inserimento', ['Voce', 'Importo'], [['3 Week Program, 1 vendita','500 €'],['3 Week Program, 2 vendite','1.000 €'],['Carburante formazione','110 €'],['Minimo garantito/mese','1.000 €'],['Rimborso auto/mese','150 €'],['Certificazione Specialista (fine M4)','200 €'],['Auto aziendale','100%']], 'Il minimo scatta solo se provvigioni + bonus restano sotto 1.000 €.'),
+    ])}
+    ${grp('🔵 Piano veterano', 'Dal 5° mese: da aprile 2027 · JC/SC = due colonne di soglie, da chiarire con Francesco quale vale', [
+      t('Bonus RP Home', ['JC ≥', 'SC ≥', 'Bonus'], [[3,4,'400 €'],[4,5,'600 €'],[5,6,'700 €'],[6,7,'900 €'],[7,8,'1.000 €'],[8,9,'1.200 €'],[9,10,'1.300 €'],[10,11,'1.400 €'],[11,12,'1.500 €'],[12,13,'1.600 €'],[13,14,'1.700 €'],[14,15,'1.800 €'],['ogni +1','','+100 €']]),
+      t('Bonus RP Business', ['Vendite ≥', 'Bonus'], [[2,'300 €'],[3,'800 €'],[4,'1.000 €']], 'Solo con il target minimo RP (JC 3 / SC 4).'),
+      t('Bonus RE', ['JC ≥', 'SC ≥', 'Bonus'], [[3,4,'300 €'],[4,5,'400 €'],[5,6,'500 €'],[6,7,'600 €']]),
+      t('Bonus RP/Booking', ['Rapporto ≥', 'Bonus'], [['0,6','+200 €']], 'Serve il target RP (JC 3 / SC 4; ad agosto 2 / 3).'),
+    ])}
+    ${grp('⭐ Status e carriera', 'Valgono per entrambi i piani', [
+      t('Elite', ['Requisito / premio', ''], [['12 RP nei 2 mesi prima','min. 4 al mese'],['Carburante','300 €/mese'],['Auto aziendale','100%']], 'Le vendite Grandi Conti contano.'),
+      t('Executive', ['Premio', ''], [['Carburante','300 €/mese'],['Auto aziendale','100%'],['Bonus vacanza','500 € una tantum']], 'Requisito non scritto nel contratto: da chiedere a Francesco.'),
+      t('Senza status', ['Voce', ''], [['Auto aziendale dal 5° mese','70%']]),
+      t('Agente di commercio', ['Requisito', 'Bonus'], [['100 vendite l\'anno per 3 anni','2.000 €']], 'Solo se inquadrata come Agente di Commercio per tutti e 3 gli anni.'),
+    ])}
+    ${grp('➕ Extra', 'Valgono per entrambi i piani', [
+      t('Installazione e manutenzione', ['Voce', 'Bonus'], [['Installazione ≤ 12 elementi','60 €'],['Installazione ≥ 13 elementi','100 €'],['Manutenzione con ampliamento','25 €'],['Manutenzione senza ampliamento','15 €'],['Certificazione installatrice','300 €']], 'Senza manutenzione nei 30 gg di garanzia: −25 €.'),
+      t('Unisciti (porti una persona)', ['Condizione', 'Premio'], [['1° mese con 1 vendita','500 €'],['1° mese con 3 vendite','750 €'],['Target RP al 4° mese','premio 750 € o 500 €']], 'Fino a 1.500 € a persona. Devi essere ancora in struttura.'),
+      t('Grandi Conti', ['Voce', ''], [['Provvigione diretta','−50 €'],['Minimo a vendita','50 €'],['Contano per i bonus','sì']]),
+    ])}
+    <div class="vk-note" style="margin-top:10px">Fonte: allegati del contratto firmato il 20/11/2026. Una vendita conta solo se venduta, installata e fatturata; se annullata (XVEN) la commissione si toglie per intero.</div>
+    </div>`;
+  }
+
   // ── BONUS, RIMBORSI E AUTO (piano provvigionale nuovo venditore + addendum newbies, firmati 20/11/2026) ──
   const INSERIMENTO = '2026-11-20';
   const extraBase = () => ({ inserimento: INSERIMENTO, fine3wp: '2026-12-06', vendite3wp: 0, costoAuto: 0, certInstallatore: false });
@@ -372,5 +410,5 @@
   function setExtra(k, v) { const s = _st; s.extra = Object.assign(extraBase(), s.extra || {}, { [k]: v }); save(s); ridisegna(s); }
   function stato3wp(s) { const x = Object.assign(extraBase(), s.extra || {}); return { ...x, bonus: x.vendite3wp >= 2 ? 1000 : x.vendite3wp === 1 ? 500 : 0, mancano: gg(new Date().toISOString().slice(0, 10), x.fine3wp) }; }
 
-  window.VK = { GOAL, NOMI, load, loadLocale, save, normalizza, bonusTot, calcola, booking, renderKPI, renderMini, renderBonusMini, renderBonus, montaKPI, montaBonus, step, setMinimo, setExtra, stato3wp };
+  window.VK = { GOAL, NOMI, load, loadLocale, save, normalizza, bonusTot, calcola, booking, renderKPI, renderMini, renderBonusMini, renderTabelle, renderBonus, montaKPI, montaBonus, step, setMinimo, setExtra, stato3wp };
 })();
